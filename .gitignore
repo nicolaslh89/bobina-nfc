@@ -1,0 +1,5 @@
+tests/run_tests
+tests/ArduinoJson/
+firmware/.pio/
+.vscode/
+.DS_Store

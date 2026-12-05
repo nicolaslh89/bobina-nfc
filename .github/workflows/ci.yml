@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    name: Pruebas del formato del tag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make -C tests
+
+  firmware:
+    name: Compilar firmware (ESP32-S3)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check web_ui.h is up to date
+        run: |
+          python3 tools/embed_ui.py
+          git diff --exit-code firmware/bobina-nfc/web_ui.h
+      - uses: arduino/compile-sketches@v1
+        with:
+          fqbn: esp32:esp32:esp32s3
+          platforms: |
+            - name: esp32:esp32
+              source-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          libraries: |
+            - name: Adafruit PN532
+            - name: ArduinoJson
+          sketch-paths: |
+            - firmware/bobina-nfc
